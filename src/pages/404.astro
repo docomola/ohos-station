@@ -1,0 +1,56 @@
+---
+import { u } from '../lib/url';
+/**
+ * 404 页：居中大号 404 + 说明 + 返回按钮，底部有蓝色辉光。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+---
+
+<BaseLayout title="页面不存在" description="找不到这个页面。" noindex>
+  <section
+    class="relative isolate overflow-hidden bg-(--color-bg,#05071a) pt-32 pb-24 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-44 lg:pb-[10rem]"
+    data-section="ohos-not-found"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-0 -z-1 h-[30rem] bg-[radial-gradient(60%_70%_at_50%_0%,color-mix(in_srgb,var(--color-glow,#2f5bff)_45%,transparent)_0%,transparent_75%)]"
+    >
+    </div>
+
+    <div class="mx-auto flex w-[min(100%_-_2.5rem,75rem)] flex-col items-center text-center">
+      <p class="m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[6rem] leading-[6rem] font-normal tracking-[-0.25rem] text-(--color-accent,#3a6ef2) md:text-[10rem] md:leading-[10rem]">
+        404
+      </p>
+      <h1 class="mt-8 mb-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] md:text-[3rem] md:leading-[3.75rem]">
+        找不到这个页面
+      </h1>
+      <p class="mt-4 mb-0 max-w-[30rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">
+        链接可能已经变了，或者地址输错了。从下面任一入口重新找找看。
+      </p>
+
+      <div class="mt-10 flex flex-wrap justify-center gap-[1.0625rem] max-md:flex-col max-md:items-center">
+        <a
+          href={u('/')}
+          class:list={[
+            'inline-flex h-[3.6875rem] items-center gap-3 rounded-(--radius-button,0.75rem) bg-(--color-accent,#3a6ef2) px-6 text-[1rem] leading-[1.7rem] font-medium text-(--color-accent-ink,#ffffff) no-underline transition-colors duration-200 hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_88%,white)]',
+            focusRing,
+          ]}
+        >
+          回到首页
+        </a>
+        <a
+          href={u('/search')}
+          class:list={[
+            'inline-flex h-[3.6875rem] items-center gap-3 rounded-(--radius-button,0.75rem) bg-(--color-surface-2,#101636) px-6 text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) no-underline transition-colors duration-200 hover:bg-(--color-surface-3,#1a243d)',
+            focusRing,
+          ]}
+        >
+          搜索内容
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

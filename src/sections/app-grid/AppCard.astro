@@ -1,0 +1,99 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 应用卡片：图标、标题、标语、状态角标、版本/API/体积三项指标、标签，
+ * 整卡可点。规格取自 Peaky 模板的 PostCard：
+ * rounded-card 圆角、surface → surface-2 悬停变色、success 绿色角标、
+ * 底部带箭头的链接用 after 伪元素覆盖整卡。
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  app: CollectionEntry<'apps'>;
+  /** 卡片标题用的标签 */
+  titleTag?: 'h2' | 'h3';
+}
+
+const { app, titleTag: Title = 'h3' } = Astro.props;
+const d = app.data;
+
+const statusLabel = { stable: '正式版', beta: '测试版', archived: '已归档' }[d.status];
+const initial = (d.title || '?').trim().charAt(0).toUpperCase();
+
+/** reveal.rise 与卡片自身的 hover 过渡合成一条，避免淡入取消 hover 效果 */
+const cardReveal =
+  'data-[enter=hidden]:translate-y-[3.125rem] data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:background-color_0.3s,opacity_0.8s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms),translate_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms)]';
+
+const metrics = [
+  { label: '版本', value: d.version },
+  { label: 'API', value: `${d.api.min} – ${d.api.target}` },
+  { label: '体积', value: `${d.sizeMB} MB` },
+];
+---
+
+<li
+  class:list={[
+    'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) has-focus-visible:bg-(--color-surface-2,#101636) lg:p-10',
+    cardReveal,
+  ]}
+  data-item="app"
+  data-status={d.status}
+  data-enter
+  data-stagger="cards"
+>
+  <div class="flex items-start justify-between gap-4">
+    {
+      d.icon ? (
+        <img
+          src={d.icon}
+          alt=""
+          width="72"
+          height="72"
+          loading="lazy"
+          decoding="async"
+          class="size-[4.5rem] shrink-0 rounded-[1.25rem] object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          class="grid size-[4.5rem] shrink-0 place-items-center rounded-[1.25rem] bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_18%,var(--color-surface-2,#101636))] text-[1.75rem] font-semibold text-(--color-accent-soft,#8aa6f8)"
+        >
+          {initial}
+        </span>
+      )
+    }
+    <span class="badge-status shrink-0" data-status={d.status}>{statusLabel}</span>
+  </div>
+
+  <Title class="mt-8 text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">{d.title}</Title>
+  <p class="mt-4 mb-8 text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf) md:min-h-[5.1rem]">
+    {d.tagline}
+  </p>
+
+  <dl class="mb-8 grid grid-cols-3 gap-4 border-t border-t-(--color-line,#1c2446) pt-6">
+    {
+      metrics.map((metric) => (
+        <div>
+          <dt class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">{metric.label}</dt>
+          <dd class="mt-1 text-[1rem] leading-[1.5rem] font-normal text-(--color-ink,#ffffff)">{metric.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <a
+    class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+    href={u(`/apps/${app.id}`)}
+    aria-label={`查看 ${d.title} 的详情`}
+  >
+    查看详情
+    <svg
+      class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</li>

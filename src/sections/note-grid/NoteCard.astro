@@ -1,0 +1,79 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 笔记行：日期、标题、摘要、标签，整行可点。
+ * 规格跟随 Peaky 的卡片体系：surface → surface-2 悬停、圆角 card、
+ * 绿色 success 标签、底部箭头链接用 after 覆盖整行。
+ */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  note: CollectionEntry<'notes'>;
+  titleTag?: 'h2' | 'h3';
+}
+
+const { note, titleTag: Title = 'h3' } = Astro.props;
+const d = note.data;
+
+const cardReveal =
+  'data-[enter=hidden]:translate-y-[3.125rem] data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:background-color_0.3s,opacity_0.8s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms),translate_0.9s_cubic-bezier(0.22,1,0.36,1)_calc(var(--reveal-index,0)*90ms)]';
+
+const formatted = new Date(`${d.date}T00:00:00`).toLocaleDateString('zh-CN', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<li
+  class:list={[
+    'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) has-focus-visible:bg-(--color-surface-2,#101636) lg:p-10',
+    cardReveal,
+  ]}
+  data-item="note"
+  data-tags={d.tags.join(',')}
+  data-enter
+  data-stagger="cards"
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <time class="text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)" datetime={d.date}>{formatted}</time>
+    {
+      d.series && (
+        <span class="rounded-(--radius-pill,999px) bg-(--color-success,#47cc88) px-3 py-1 text-[0.625rem] leading-[1.0625rem] font-semibold text-(--color-success-ink,#05071a)">
+          {d.series}
+        </span>
+      )
+    }
+  </div>
+
+  <Title class="mt-6 text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">{d.title}</Title>
+  <p class="mt-4 mb-6 text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf)">{d.summary}</p>
+
+  {
+    d.tags.length > 0 && (
+      <ul class="mb-8 flex list-none flex-wrap gap-2 p-0" role="list">
+        {d.tags.map((tag) => (
+          <li class="rounded-(--radius-pill,999px) bg-(--color-surface-3,#1a243d) px-3 py-1 text-[0.75rem] leading-[1.25rem] text-(--color-ink-muted,#9ea3bf)">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <a
+    class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+    href={u(`/notes/${note.id}`)}
+    aria-label={`阅读笔记：${d.title}`}
+  >
+    阅读全文
+    <svg
+      class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </a>
+</li>

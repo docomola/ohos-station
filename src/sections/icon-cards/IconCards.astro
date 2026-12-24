@@ -1,0 +1,94 @@
+---
+/**
+ * Icon cards: a heading with an intro and a row of centred cards, each with a
+ * round icon chip, a title and a short text.
+ * - layout "split" (default): heading block in a narrow left column, two cards to its right;
+ * - layout "centred": centred heading block above three cards.
+ *
+ * Files in this folder:
+ *   content.ts        sample copy and the item types
+ *   layouts.ts        the class strings of each layout
+ *   IconCard.astro    one card; Icon.astro draws its icon
+ *   SectionMotion.tsx React island: heading and cards fade up as they enter (use-section-motion.ts, reveal.ts)
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens with a fallback.
+ */
+import IconCard from './IconCard.astro';
+import SectionMotion from './SectionMotion';
+import { layouts } from './layouts';
+import { reveal } from './reveal';
+import { defaultIntro, defaultItems, defaultTitle, type IconCardData, type IconCardsLayout } from './content';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title; card titles use the next level. */
+  headingLevel?: 'h1' | 'h2';
+  /** Where the heading sits: left of the cards ("split") or centred above them. */
+  layout?: IconCardsLayout;
+  /** Section heading; pass an array to set the line breaks. */
+  title?: string | string[];
+  /** Paragraph under the heading; empty hides it. */
+  intro?: string;
+  /** The cards, in order. */
+  items?: IconCardData[];
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h2',
+  layout = 'split',
+  title = defaultTitle,
+  intro = defaultIntro,
+  items = defaultItems,
+  class: className,
+} = Astro.props;
+
+const Heading = headingLevel;
+const cardTitleTag = headingLevel === 'h1' ? 'h2' : 'h3';
+const lines = Array.isArray(title) ? title : [title];
+const style = layouts[layout];
+---
+
+<section
+  class:list={[
+    "bg-(--color-bg,#05071a) font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)",
+    style.section,
+    className,
+  ]}
+  data-section="ohos-icon-cards"
+  id={id}
+>
+  <div class:list={['mx-auto w-[min(100%_-_2.5rem,75rem)]', style.grid]}>
+    <div class={style.head}>
+      <Heading
+        class:list={[
+          "m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) font-normal text-balance",
+          style.title,
+          reveal.rise,
+        ]}
+        data-enter
+        data-stagger="head"
+      >
+        {lines.map((line, index) => (index === 0 ? line : [<br />, line]))}
+      </Heading>
+      {
+        intro && (
+          <p
+            class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', style.intro, reveal.rise]}
+            data-enter
+            data-stagger="head"
+          >
+            {intro}
+          </p>
+        )
+      }
+    </div>
+    <ul class:list={['m-0 list-none p-0', style.list]} role="list">
+      {items.map((item) => <IconCard item={item} titleTag={cardTitleTag} />)}
+    </ul>
+  </div>
+  <SectionMotion client:idle />
+</section>

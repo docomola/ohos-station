@@ -1,0 +1,77 @@
+---
+/**
+ * 页脚：左侧 logo + 分隔线 + 标语，右侧主链接；一条细线；然后是版权、
+ * 次级链接和社交图标。底部边缘有蓝色辉光（主题的 glow 变量）。
+ * 结构取自 Peaky 模板的 SiteFooter，链接来自 src/data/site.ts。无 JavaScript。
+ */
+import Logo from '../site-header/Logo.astro';
+import { footer, type SocialName } from '../../data/site';
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const link = `text-[1rem] leading-[1.7rem] font-light text-(--color-ink-muted,#9ea3bf) no-underline transition-colors duration-200 hover:text-(--color-ink,#ffffff) ${focusRing}`;
+
+/** 社交图标的路径，按 src/data/site.ts 里的 SocialName 取。 */
+const socialIcons: Record<SocialName, string> = {
+  github:
+    'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z',
+  rss: 'M4 4a16 16 0 0 1 16 16h-3A13 13 0 0 0 4 7V4Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7v-3Zm1.5 7.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
+};
+---
+
+<footer
+  class="relative isolate overflow-hidden font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)"
+  data-section="ohos-site-footer"
+>
+  <!-- 底部边缘的蓝色辉光：一条宽椭圆，右侧更亮。 -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-[15rem] bg-[radial-gradient(75%_100%_at_62%_120%,color-mix(in_srgb,var(--color-glow,#2f5bff)_92%,transparent)_0%,color-mix(in_srgb,var(--color-glow,#2f5bff)_45%,transparent)_45%,transparent_78%)] max-md:h-[12rem]"
+  >
+  </div>
+  <div class="mx-auto w-[min(100%_-_2.5rem,75rem)] pt-[6.25rem] pb-[3.5rem] max-md:pt-16 max-md:pb-14">
+    <div class="flex items-center justify-between gap-8 border-b border-b-(--color-line,#1c2446) pb-[2.875rem] max-lg:flex-col max-lg:items-start">
+      <div class="flex items-center gap-8 max-md:flex-col max-md:items-start max-md:gap-5">
+        <a
+          href={footer.homeHref}
+          class:list={['inline-flex items-center gap-2 text-(--color-ink,#ffffff) no-underline', focusRing]}
+          aria-label={`${footer.brand} 首页`}
+        >
+          <Logo class="size-14" />
+          <span class="text-[1.75rem] leading-[2.25rem] font-semibold tracking-[-0.02em]">{footer.brand}</span>
+        </a>
+        <span aria-hidden="true" class="h-6 w-px bg-(--color-ink,#ffffff) max-md:hidden"></span>
+        <p class="m-0 max-w-[26.25rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">{footer.tagline}</p>
+      </div>
+      <ul class="m-0 flex list-none flex-wrap gap-x-8 gap-y-3 p-0 max-md:flex-col max-md:gap-y-[1.9rem]" role="list">
+        {footer.primaryLinks.map((item) => <li><a href={item.href} class={link}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="grid grid-cols-[22.9375rem_1fr_auto] items-center gap-y-6 pt-[3.25rem] max-lg:grid-cols-[1fr_auto] max-md:grid-cols-1 max-md:pt-8">
+      <p class="m-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf) max-md:order-2">
+        {footer.copyright.map((line, index) => <>{index > 0 && <br />}{line}</>)}
+      </p>
+      <ul class="m-0 flex list-none gap-7 p-0 max-lg:order-3 max-md:order-1 max-md:flex-col max-md:gap-5" role="list">
+        {footer.legalLinks.map((item) => <li><a href={item.href} class={link}>{item.label}</a></li>)}
+      </ul>
+      <ul class="m-0 flex list-none items-center gap-6 p-0 max-md:order-3" role="list">
+        {
+          footer.socials.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                aria-label={social.label}
+                class:list={['block text-(--color-ink,#ffffff) transition-opacity duration-200 hover:opacity-70', focusRing]}
+                rel="noopener"
+              >
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+                  <path d={socialIcons[social.name]} fill="currentColor" fill-rule="evenodd" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,274 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 应用详情：面包屑 → 标题区（图标 + 标题 + 状态/设备标签）→
+ * 左主栏（截图、正文、兼容性、权限、更新日志）+ 右侧粘性下载面板。
+ * 全部字段与原页面一致，只替换为 Peaky 的视觉体系。
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { DEVICE_LABEL, STATUS_LABEL, fmtDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props;
+const d = app.data;
+const { Content } = await render(app);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: d.title,
+  description: d.tagline,
+  applicationCategory: d.category,
+  operatingSystem: 'HarmonyOS',
+  softwareVersion: d.version,
+  datePublished: d.released,
+  dateModified: d.updated,
+  fileSize: `${d.sizeMB}MB`,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'CNY' },
+};
+
+const initial = (d.title || '?').trim().charAt(0).toUpperCase();
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const button =
+  'flex h-[3.6875rem] w-full items-center justify-center gap-3 rounded-(--radius-button,0.75rem) px-6 text-[1rem] leading-[1.7rem] font-medium no-underline transition-colors duration-200';
+---
+
+<BaseLayout title={d.title} description={d.tagline}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <section
+    class="bg-(--color-bg,#05071a) pt-10 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-16 lg:pb-[7.5rem]"
+    data-section="ohos-app-detail"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <!-- 面包屑 -->
+      <nav aria-label="面包屑" class="flex items-center gap-2 text-[0.875rem] leading-[1.5rem] text-(--color-ink-dim,#777e90)">
+        <a href={u('/apps')} class:list={['no-underline transition-colors hover:text-(--color-ink,#ffffff)', focusRing]}>应用</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-(--color-ink-muted,#9ea3bf)">{d.title}</span>
+      </nav>
+
+      <!-- 标题区 -->
+      <header class="mt-10 flex items-start gap-6 border-b border-b-(--color-line,#1c2446) pb-10 max-md:flex-col max-md:gap-4">
+        {
+          d.icon ? (
+            <img src={d.icon} alt="" width="88" height="88" class="size-[5.5rem] shrink-0 rounded-[1.5rem] object-cover" />
+          ) : (
+            <span
+              aria-hidden="true"
+              class="grid size-[5.5rem] shrink-0 place-items-center rounded-[1.5rem] bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_18%,var(--color-surface-2,#101636))] text-[2.25rem] font-semibold text-(--color-accent-soft,#8aa6f8)"
+            >
+              {initial}
+            </span>
+          )
+        }
+        <div>
+          <h1 class="m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] md:text-[3rem] md:leading-[3.75rem]">
+            {d.title}
+          </h1>
+          <p class="mt-3 mb-0 max-w-[42rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">{d.tagline}</p>
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <span class="badge-status" data-status={d.status}>{STATUS_LABEL[d.status]}</span>
+            <span class="tag-chip">{d.category}</span>
+            {d.devices.map((x: string) => <span class="tag-chip">{DEVICE_LABEL[x]}</span>)}
+          </div>
+        </div>
+      </header>
+
+      <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <!-- 主栏 -->
+        <div class="min-w-0">
+          {
+            d.screenshots.length > 0 && (
+              <div class="mb-12 flex gap-5 overflow-x-auto pb-4">
+                {d.screenshots.map((s: { src: string; caption?: string }) => (
+                  <figure class="m-0 w-[13rem] shrink-0">
+                    <img
+                      src={s.src}
+                      alt={s.caption ?? `${d.title} 界面截图`}
+                      loading="lazy"
+                      class="w-full rounded-(--radius-panel,1rem) border border-(--color-line,#1c2446)"
+                    />
+                    {s.caption && (
+                      <figcaption class="mt-3 text-center text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">
+                        {s.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            )
+          }
+
+          <div class="prose">
+            <Content />
+          </div>
+
+          <section class="mt-16">
+            <h2 class="mb-6 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">
+              兼容性
+            </h2>
+            <table class="matrix">
+              <thead>
+                <tr><th>设备形态</th><th>支持</th><th>最低 API</th><th>目标 API</th></tr>
+              </thead>
+              <tbody>
+                {
+                  d.devices.map((x: string) => (
+                    <tr>
+                      <td class="text-(--color-ink,#ffffff)">{DEVICE_LABEL[x]}</td>
+                      <td class="text-(--color-success,#47cc88)">支持</td>
+                      <td class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace)">{d.api.min}</td>
+                      <td class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace)">{d.api.target}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </section>
+
+          <section class="mt-16">
+            <h2 class="mb-6 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">
+              权限
+            </h2>
+            {
+              d.permissions.length > 0 ? (
+                <table class="matrix">
+                  <thead><tr><th>权限</th><th>用途</th></tr></thead>
+                  <tbody>
+                    {d.permissions.map((p: { name: string; why: string }) => (
+                      <tr>
+                        <td class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) break-all text-(--color-ink,#ffffff)">
+                          {p.name}
+                        </td>
+                        <td>{p.why}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p class="m-0 text-[0.9375rem] text-(--color-ink-dim,#777e90)">未申请任何敏感权限。</p>
+              )
+            }
+          </section>
+
+          <section class="mt-16">
+            <h2 class="mb-6 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">
+              更新日志
+            </h2>
+            {
+              d.changelog.length > 0 ? (
+                <ol class="m-0 list-none border-l border-l-(--color-line,#1c2446) p-0 pl-6">
+                  {d.changelog.map((c: { version: string; date: string; items: string[] }) => (
+                    <li class="relative pb-8 last:pb-0">
+                      <span
+                        aria-hidden="true"
+                        class="absolute top-2 -left-[1.6875rem] size-[0.4375rem] rounded-full bg-(--color-accent,#3a6ef2) ring-4 ring-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_20%,transparent)]"
+                      />
+                      <div class="flex flex-wrap items-baseline gap-3">
+                        <span class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[1rem] text-(--color-ink,#ffffff)">
+                          v{c.version}
+                        </span>
+                        <time class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)" datetime={c.date}>
+                          {fmtDate(c.date)}
+                        </time>
+                      </div>
+                      <ul class="mt-3 mb-0 list-disc pl-5 text-[0.9375rem] leading-[1.7rem] text-(--color-ink-muted,#9ea3bf)">
+                        {c.items.map((i: string) => <li>{i}</li>)}
+                      </ul>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p class="m-0 text-[0.9375rem] text-(--color-ink-dim,#777e90)">还没有记录版本变更。</p>
+              )
+            }
+          </section>
+        </div>
+
+        <!-- 侧栏：下载面板 + 安装说明 -->
+        <aside class="flex flex-col gap-5 lg:sticky lg:top-8">
+          <div class="rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-8">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[1.5rem] leading-[2.1rem] text-(--color-ink,#ffffff)">
+                v{d.version}
+              </span>
+              <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">{fmtDate(d.updated)}</span>
+            </div>
+
+            <p class="mt-3 mb-0 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink-muted,#9ea3bf)">
+              {d.sizeMB} MB · API {d.api.min}+ · HarmonyOS
+            </p>
+
+            <div class="mt-8 flex flex-col gap-3">
+              {
+                d.hapUrl ? (
+                  <a
+                    href={d.hapUrl}
+                    rel="nofollow"
+                    class:list={[
+                      button,
+                      'bg-(--color-accent,#3a6ef2) text-(--color-accent-ink,#ffffff) hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_88%,white)]',
+                      focusRing,
+                    ]}
+                  >
+                    下载 HAP
+                  </a>
+                ) : (
+                  <span class="flex h-[3.6875rem] w-full items-center justify-center rounded-(--radius-button,0.75rem) border border-dashed border-(--color-surface-3,#1a243d) px-6 text-[1rem] text-(--color-ink-dim,#777e90)">
+                    暂未提供安装包
+                  </span>
+                )
+              }
+              {
+                d.marketUrl && (
+                  <a
+                    href={d.marketUrl}
+                    rel="nofollow"
+                    class:list={[button, 'bg-(--color-surface-2,#101636) text-(--color-ink,#ffffff) hover:bg-(--color-surface-3,#1a243d)', focusRing]}
+                  >
+                    华为应用市场
+                  </a>
+                )
+              }
+            </div>
+
+            <dl class="mt-8 flex flex-col gap-5 border-t border-t-(--color-line,#1c2446) pt-6">
+              <div>
+                <dt class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">bundleName</dt>
+                <dd class="mt-1 mb-0 break-all font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink-muted,#9ea3bf)">
+                  {d.bundleName}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">发布日期</dt>
+                <dd class="mt-1 mb-0 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink-muted,#9ea3bf)">
+                  {d.released}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-8 text-[0.875rem] leading-[1.7rem] text-(--color-ink-muted,#9ea3bf)">
+            <h3 class="mt-0 mb-4 text-[1rem] leading-[1.5rem] font-medium text-(--color-ink,#ffffff)">HAP 不是双击安装</h3>
+            <ol class="m-0 pl-5">
+              <li>手机打开「开发者选项」并启用 USB 调试</li>
+              <li>用 hdc 连接：<code class="rounded-[0.375rem] bg-(--color-surface-2,#101636) px-1.5 py-0.5 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink,#ffffff)">hdc install xxx.hap</code></li>
+              <li>或在 DevEco Studio 里直接运行到真机</li>
+            </ol>
+            <p class="mt-5 mb-0 border-t border-t-(--color-line,#1c2446) pt-5 text-[0.8125rem] text-(--color-ink-dim,#777e90)">
+              未签名的包会被系统拒绝安装，签名信息需与 bundleName 一致。
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

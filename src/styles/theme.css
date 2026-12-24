@@ -1,0 +1,52 @@
+/*
+ * Peaky theme: the Tailwind CSS v4 way to customise the design.
+ *
+ * Every value below is a Tailwind theme variable. `@theme static` turns each one
+ * into utilities (bg-surface, text-ink-muted, font-display, rounded-card, ...)
+ * and a :root custom property. Change a value here and the whole site follows.
+ *
+ * In your own pages and components, use the theme utilities directly:
+ *   <div class="bg-surface text-ink rounded-card">
+ * The sections in src/sections/ use the same variables with their default as a
+ * fallback, e.g. `bg-(--color-accent,#3a6ef2)`, so each section also works when
+ * copied into a project that does not have this file.
+ *
+ * Roles:
+ *   bg            page (deep navy)
+ *   surface       cards and panels on the page
+ *   surface-2     raised panels inside a card (stat boxes, answer boxes)
+ *   surface-3     rows and chips inside a raised panel
+ *   ink           headings and strong text; ink-muted body text; ink-dim quiet labels
+ *   line          hairline dividers (FAQ rows, table rows, footer rule)
+ *   accent        brand blue (buttons, toggles, chart bars); accent-ink text on it
+ *   accent-soft   lighter blue for chart layers
+ *   success       green badges ("Popular", tags, version labels); success-ink text on it
+ *   glow          the blue light behind the hero and the footer
+ */
+@theme static {
+  --color-bg: #05071a;
+  --color-surface: #0a0e28;
+  --color-surface-2: #101636;
+  --color-surface-3: #1a243d;
+  --color-ink: #ffffff;
+  --color-ink-muted: #9ea3bf;
+  --color-ink-dim: #777e90;
+  --color-line: #1c2446;
+  --color-accent: #3a6ef2;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #8aa6f8;
+  --color-success: #47cc88;
+  --color-success-ink: #05071a;
+  --color-glow: #2f5bff;
+  /* 字体栈：Sora 管西文与数字，Noto Sans SC 接管中文。
+     Sora 没有中文字形，所以中文会自然落到第二顺位；两者 x-height 接近，
+     中英混排时字重观感一致，不会出现「英文细、中文粗」的割裂感。 */
+  --font-display: "Sora Variable", "Noto Sans SC Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Sora Variable", "Noto Sans SC Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  /* 代码块里的中文注释与字符串也要用上中文字体，避免回退到系统默认。 */
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans SC Variable", monospace;
+  --radius-card: 2rem;
+  --radius-panel: 1rem;
+  --radius-button: 0.75rem;
+  --radius-pill: 999px;
+}

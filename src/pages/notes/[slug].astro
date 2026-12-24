@@ -1,0 +1,126 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 笔记详情：面包屑 → 标题区（标题、摘要、日期、阅读时长、标签）→
+ * 正文 + 右侧粘性目录 → 上下篇翻页。
+ * 结构与原页面一致，视觉换成 Peaky 体系。
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fmtDate, readingTime } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const d = note.data;
+const { Content, headings } = await render(note);
+
+const all = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+const idx = all.findIndex((n) => n.id === note.id);
+const prev = all[idx + 1];
+const next = all[idx - 1];
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const minutes = readingTime(note.body ?? '');
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const pagerCard =
+  'group flex max-w-[46%] flex-col gap-2 rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-6 no-underline transition-colors duration-300 hover:bg-(--color-surface-2,#101636) max-md:max-w-full max-md:flex-1';
+---
+
+<BaseLayout title={d.title} description={d.summary} type="article" publishedTime={d.date}>
+  <section
+    class="bg-(--color-bg,#05071a) pt-10 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-16 lg:pb-[7.5rem]"
+    data-section="ohos-note-detail"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <nav aria-label="面包屑" class="flex items-center gap-2 text-[0.875rem] leading-[1.5rem] text-(--color-ink-dim,#777e90)">
+        <a href={u('/notes')} class:list={['no-underline transition-colors hover:text-(--color-ink,#ffffff)', focusRing]}>笔记</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-(--color-ink-muted,#9ea3bf)">{d.date.slice(0, 4)}</span>
+      </nav>
+
+      <article class="mt-10">
+        <header class="max-w-[47.5rem] border-b border-b-(--color-line,#1c2446) pb-10">
+          {
+            d.series && (
+              <span class="mb-6 inline-flex rounded-(--radius-pill,999px) bg-(--color-success,#47cc88) px-4 py-2 text-[0.625rem] leading-[1.0625rem] font-semibold text-(--color-success-ink,#05071a)">
+                {d.series}
+              </span>
+            )
+          }
+          <h1 class="m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] text-balance md:text-[3rem] md:leading-[3.75rem]">
+            {d.title}
+          </h1>
+          <p class="mt-6 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">{d.summary}</p>
+          <div class="mt-8 flex flex-wrap items-center gap-3 text-[0.875rem] leading-[1.5rem] text-(--color-ink-dim,#777e90)">
+            <time datetime={d.date}>{fmtDate(d.date)}</time>
+            <span aria-hidden="true">·</span>
+            <span>约 {minutes} 分钟</span>
+            {
+              d.tags.map((t: string) => (
+                <a href={u(`/tags/${encodeURIComponent(t)}`)} class:list={['tag-chip no-underline', focusRing]}>
+                  {t}
+                </a>
+              ))
+            }
+          </div>
+        </header>
+
+        <div class="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
+          <div class="prose min-w-0 max-w-[47.5rem]">
+            <Content />
+          </div>
+
+          {
+            toc.length > 1 && (
+              <aside class="hidden lg:sticky lg:top-8 lg:block">
+                <h2 class="mt-0 mb-4 text-[0.75rem] leading-[1.25rem] font-normal tracking-[0.1em] text-(--color-ink-dim,#777e90) uppercase">
+                  本页目录
+                </h2>
+                <nav aria-label="本页目录">
+                  <ul class="m-0 list-none p-0">
+                    {toc.map((h) => (
+                      <li>
+                        <a href={`#${h.slug}`} class="toc-link" data-depth={h.depth}>
+                          {h.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              </aside>
+            )
+          }
+        </div>
+
+        <nav aria-label="翻页" class="mt-16 flex justify-between gap-5 border-t border-t-(--color-line,#1c2446) pt-10">
+          {
+            prev ? (
+              <a href={u(`/notes/${prev.id}`)} class:list={[pagerCard, focusRing]}>
+                <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">上一篇</span>
+                <strong class="text-[1rem] leading-[1.5rem] font-medium text-(--color-ink,#ffffff)">{prev.data.title}</strong>
+              </a>
+            ) : (
+              <span />
+            )
+          }
+          {
+            next && (
+              <a href={u(`/notes/${next.id}`)} class:list={[pagerCard, 'ml-auto text-right', focusRing]}>
+                <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">下一篇</span>
+                <strong class="text-[1rem] leading-[1.5rem] font-medium text-(--color-ink,#ffffff)">{next.data.title}</strong>
+              </a>
+            )
+          }
+        </nav>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

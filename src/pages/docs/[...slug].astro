@@ -1,0 +1,125 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 文档详情：左侧章节树（由 group / order 自动生成）+ 右侧正文 + 上下节翻页。
+ * 结构与原页面一致，视觉换成 Peaky 体系；窄屏下章节树收成一张卡片。
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc } }));
+}
+
+const { doc } = Astro.props;
+const d = doc.data;
+const { Content } = await render(doc);
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const groups = [...new Set(docs.map((x) => x.data.group))];
+const idx = docs.findIndex((x) => x.id === doc.id);
+const prev = docs[idx - 1];
+const next = docs[idx + 1];
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const pagerCard =
+  'group flex max-w-[48%] flex-col gap-2 rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-6 no-underline transition-colors duration-300 hover:bg-(--color-surface-2,#101636) max-md:max-w-full max-md:flex-1';
+const treeLink =
+  'block border-l border-l-(--color-line,#1c2446) py-2 pl-4 text-[0.9375rem] leading-[1.5rem] font-light text-(--color-ink-muted,#9ea3bf) no-underline transition-colors duration-200 hover:text-(--color-ink,#ffffff)';
+---
+
+<BaseLayout title={d.title} description={d.summary ?? d.title}>
+  <section
+    class="bg-(--color-bg,#05071a) pt-10 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-16 lg:pb-[7.5rem]"
+    data-section="ohos-doc-detail"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="grid gap-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
+        <!-- 章节树 -->
+        <aside class="lg:sticky lg:top-8">
+          <nav
+            aria-label="文档导航"
+            class="rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto"
+          >
+            {
+              groups.map((g) => (
+                <div class="mb-7 last:mb-0">
+                  <h2 class="mt-0 mb-3 text-[0.75rem] leading-[1.25rem] font-normal tracking-[0.12em] text-(--color-ink-dim,#777e90) uppercase">
+                    {g}
+                  </h2>
+                  <ul class="m-0 list-none p-0">
+                    {docs
+                      .filter((x) => x.data.group === g)
+                      .map((x) => (
+                        <li>
+                          <a
+                            href={u(`/docs/${x.id}`)}
+                            aria-current={x.id === doc.id ? 'page' : undefined}
+                            class:list={[
+                              treeLink,
+                              x.id === doc.id &&
+                                'border-l-(--color-accent,#3a6ef2) font-medium text-(--color-ink,#ffffff)',
+                              focusRing,
+                            ]}
+                          >
+                            {x.data.title}
+                          </a>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))
+            }
+          </nav>
+        </aside>
+
+        <!-- 正文 -->
+        <article class="min-w-0 max-w-[47.5rem]">
+          <nav aria-label="面包屑" class="flex items-center gap-2 text-[0.875rem] leading-[1.5rem] text-(--color-ink-dim,#777e90)">
+            <a href={u('/docs')} class:list={['no-underline transition-colors hover:text-(--color-ink,#ffffff)', focusRing]}>文档</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-(--color-ink-muted,#9ea3bf)">{d.group}</span>
+          </nav>
+
+          <h1 class="mt-6 mb-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[2.8rem] font-normal tracking-[-0.0625rem] text-balance md:text-[3rem] md:leading-[3.75rem]">
+            {d.title}
+          </h1>
+          {
+            d.summary && (
+              <p class="mt-6 mb-0 border-b border-b-(--color-line,#1c2446) pb-10 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)">
+                {d.summary}
+              </p>
+            )
+          }
+
+          <div class="prose mt-10">
+            <Content />
+          </div>
+
+          <nav aria-label="翻页" class="mt-16 flex justify-between gap-5 border-t border-t-(--color-line,#1c2446) pt-10">
+            {
+              prev ? (
+                <a href={u(`/docs/${prev.id}`)} class:list={[pagerCard, focusRing]}>
+                  <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">上一节</span>
+                  <strong class="text-[1rem] leading-[1.5rem] font-medium text-(--color-ink,#ffffff)">{prev.data.title}</strong>
+                </a>
+              ) : (
+                <span />
+              )
+            }
+            {
+              next && (
+                <a href={u(`/docs/${next.id}`)} class:list={[pagerCard, 'ml-auto text-right', focusRing]}>
+                  <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">下一节</span>
+                  <strong class="text-[1rem] leading-[1.5rem] font-medium text-(--color-ink,#ffffff)">{next.data.title}</strong>
+                </a>
+              )
+            }
+          </nav>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

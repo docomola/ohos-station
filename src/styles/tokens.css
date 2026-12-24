@@ -1,0 +1,57 @@
+/*
+ * 语义别名层：把项目原有的变量名映射到 Peaky 的 Tailwind 主题变量。
+ *
+ * 作用是让 components/ 和 pages/ 里已经写好的样式（--surface、--text-2、
+ * --border…）不用逐个重写，就自动跟随 theme.css 的配色。
+ * 新代码请直接用 theme.css 的 --color-* 变量。
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* 底色 */
+  --bg: var(--color-bg);
+  --bg-soft: var(--color-bg);
+  --header-bg: color-mix(in srgb, var(--color-bg) 78%, transparent);
+
+  /* 表面与边框 */
+  --surface: var(--color-surface);
+  --surface-2: var(--color-surface-2);
+  --border: var(--color-line);
+  --border-strong: var(--color-surface-3);
+
+  /* 文字 */
+  --text: var(--color-ink);
+  --text-2: var(--color-ink-muted);
+  --text-3: var(--color-ink-dim);
+
+  /* 强调色 */
+  --accent: var(--color-accent);
+  --accent-soft: var(--color-accent-soft);
+  --accent-rgb: 58, 110, 242;
+  --accent-wash: color-mix(in srgb, var(--color-accent) 12%, transparent);
+
+  /* 状态 */
+  --ok: var(--color-success);
+  --warn: #f5a524;
+  --muted-state: var(--color-ink-dim);
+
+  /* 圆角 */
+  --radius-s: var(--radius-panel);
+  --radius-m: 1.25rem;
+  --radius-l: 1.5rem;
+  --radius-xl: var(--radius-card);
+  --pill: var(--radius-pill);
+
+  /* 字体 */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --maxw: 75rem;
+  --readw: 47.5rem;
+
+  /* 标题尺度 */
+  --h1: clamp(2.625rem, 6.2vw, 5rem);
+  --h2: clamp(2rem, 4.2vw, 3.75rem);
+  --h3: 1.125rem;
+}

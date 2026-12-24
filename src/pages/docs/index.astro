@@ -1,0 +1,121 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 文档列表：居中徽章 + 大标题 + 按章节分组的文档卡片。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionMotion from '../../lib/motion/SectionMotion';
+import { reveal } from '../../lib/motion/reveal';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const groups = [...new Set(docs.map((d) => d.data.group))];
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+---
+
+<BaseLayout title="文档" description="鸿蒙原生开发文档：环境搭建、签名与部署、ArkTS 与 ArkUI 实践。">
+  <section
+    class="bg-(--color-bg,#05071a) pt-25 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem] lg:pb-[7.5rem]"
+    data-section="ohos-doc-list"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto max-w-[47.25rem] text-center">
+        <span
+          data-enter
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff)',
+            reveal.rise,
+          ]}
+        >
+          Docs
+        </span>
+        <h1
+          data-enter
+          data-stagger="head"
+          class:list={[
+            'mt-8 mb-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[3.019rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          文档
+        </h1>
+        <p
+          data-enter
+          data-stagger="head"
+          class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+        >
+          成体系的那些内容。笔记是散的，文档是排过序的。
+        </p>
+      </div>
+
+      <div class="mt-16 flex flex-col gap-16">
+        {
+          groups.map((g) => {
+            const items = docs.filter((d) => d.data.group === g);
+            return (
+              <div>
+                <div
+                  data-enter
+                  class:list={['mb-8 flex items-baseline gap-4 border-b border-b-(--color-line,#1c2446) pb-5', reveal.rise]}
+                >
+                  <h2 class="m-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)">
+                    {g}
+                  </h2>
+                  <span class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.75rem] text-(--color-ink-dim,#777e90)">
+                    {items.length} 篇
+                  </span>
+                </div>
+
+                <ul class="m-0 grid list-none gap-8 p-0 md:grid-cols-2" role="list">
+                  {items.map((doc, i) => (
+                    <li
+                      class:list={[
+                        'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) lg:p-8',
+                        reveal.rise,
+                      ]}
+                      data-enter
+                      data-stagger="cards"
+                    >
+                      <span class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.75rem] text-(--color-ink-dim,#777e90)">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <h3 class="mt-5 mb-0 text-[1.25rem] leading-[1.75rem] font-normal text-(--color-ink,#ffffff)">
+                        {doc.data.title}
+                      </h3>
+                      {doc.data.summary && (
+                        <p class="mt-4 mb-8 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink-muted,#9ea3bf)">
+                          {doc.data.summary}
+                        </p>
+                      )}
+                      <a
+                        class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+                        href={u(`/docs/${doc.id}`)}
+                        aria-label={`阅读文档：${doc.data.title}`}
+                      >
+                        阅读
+                        <svg class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      {
+        docs.length === 0 && (
+          <p class="mt-16 text-center text-[1rem] text-(--color-ink-dim,#777e90)">
+            还没有文档。在 <code>src/content/docs/</code> 下新建 .md 即可。
+          </p>
+        )
+      }
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>

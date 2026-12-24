@@ -1,0 +1,155 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 首页 Hero：居中的胶囊徽章、两行大标题、一段简介、主次两个按钮，
+ * 下面是一块从蓝色辉光里升起的应用展示台（Peaky 模板的 dashboard 位置）。
+ *
+ * 展示台不用图片，而是用 HTML/CSS 画的应用卡片墙：
+ * 这样不需要准备素材，也能在窄屏下正常缩放。
+ *
+ * 动效：徽章、标题、简介、按钮依次淡入上浮，展示台整体上升 150px。
+ * 没有 JavaScript 或用户要求减少动效时，所有元素直接就位。
+ */
+import SectionMotion from '../../lib/motion/SectionMotion';
+import { reveal } from '../../lib/motion/reveal';
+
+interface Props {
+  /** 标题，每项一行 */
+  title?: string[];
+  intro?: string;
+  /** 统计数字：显示在标题下方的一行小指标 */
+  stats?: { value: string; label: string }[];
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  badge?: { label: string; href: string } | null;
+}
+
+const {
+  title = ['鸿蒙应用发布', '与开发笔记'],
+  intro = '这里发布我做的鸿蒙原生应用，也记录开发过程中踩过的坑：签名、ArkTS V2、侧载安装，每一条都来自真机实测。',
+  stats = [],
+  primary = { label: '浏览全部应用', href: u('/apps') },
+  secondary = { label: '阅读开发笔记', href: u('/notes') },
+  badge = { label: 'HarmonyOS NEXT · API 12+', href: u('/docs/environment') },
+} = Astro.props;
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+const button =
+  'inline-flex h-[3.6875rem] items-center justify-center gap-3 rounded-(--radius-button,0.75rem) px-6 text-[1rem] leading-[1.7rem] font-medium no-underline transition-colors duration-200';
+
+/** 展示台的入场：从下方 150px 升起 */
+const stageRise =
+  'data-[enter=hidden]:translate-y-[9.375rem] data-[enter=hidden]:opacity-0 in-data-[motion=on]:[transition:opacity_1s_cubic-bezier(0.22,1,0.36,1)_0.35s,translate_1.2s_cubic-bezier(0.22,1,0.36,1)_0.35s]';
+---
+
+<section
+  class="relative isolate overflow-hidden font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)"
+  data-section="ohos-hero"
+>
+  <!-- 标题后方的蓝色辉光 -->
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-x-0 top-0 -z-1 h-[42rem] bg-[radial-gradient(60%_70%_at_50%_0%,color-mix(in_srgb,var(--color-glow,#2f5bff)_55%,transparent)_0%,color-mix(in_srgb,var(--color-glow,#2f5bff)_18%,transparent)_45%,transparent_75%)]"
+  >
+  </div>
+
+  <div class="mx-auto flex w-[min(100%_-_2.5rem,75rem)] flex-col items-center pt-10 text-center max-md:pt-14">
+    {
+      badge && (
+        <a
+          href={badge.href}
+          data-enter
+          data-stagger="hero"
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff) no-underline transition-colors duration-200 hover:bg-(--color-surface-3,#1a243d) max-md:text-[1rem]',
+            focusRing,
+            reveal.rise,
+          ]}
+        >
+          {badge.label}
+        </a>
+      )
+    }
+
+    <h1
+      data-enter
+      data-stagger="hero"
+      class:list={[
+        'mt-8 mb-0 max-w-[51.25rem] text-[5rem] leading-[5.75rem] font-normal tracking-[-0.1875rem] text-balance max-lg:text-[3.75rem] max-lg:leading-[4.25rem] max-md:mt-9 max-md:text-[2.625rem] max-md:leading-[3.019rem]',
+        reveal.rise,
+      ]}
+    >
+      {title.map((line, index) => <>{index > 0 && <br class="max-md:hidden" />}{index > 0 && ' '}{line}</>)}
+    </h1>
+
+    <p
+      data-enter
+      data-stagger="hero"
+      class:list={[
+        'mt-2.5 mb-0 max-w-[35.375rem] text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf) max-md:mt-4',
+        reveal.rise,
+      ]}
+    >
+      {intro}
+    </p>
+
+    {
+      stats.length > 0 && (
+        <dl
+          data-enter
+          data-stagger="hero"
+          class:list={['mt-8 mb-0 flex flex-wrap items-center justify-center gap-x-10 gap-y-4', reveal.rise]}
+        >
+          {stats.map((stat) => (
+            <div class="flex items-baseline gap-2">
+              <dt class="text-[1.75rem] leading-[2.25rem] font-normal tracking-[-0.04em] text-(--color-ink,#ffffff)">
+                {stat.value}
+              </dt>
+              <dd class="text-[0.875rem] leading-[1.5rem] text-(--color-ink-dim,#777e90)">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <div
+      data-enter
+      data-stagger="hero"
+      class:list={['mt-8 flex flex-wrap justify-center gap-[1.0625rem] max-md:flex-col max-md:items-center max-md:gap-2.5', reveal.rise]}
+    >
+      <a
+        href={primary.href}
+        class:list={[
+          button,
+          'group/primary bg-(--color-accent,#3a6ef2) text-(--color-accent-ink,#ffffff) hover:bg-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_88%,white)]',
+          focusRing,
+        ]}
+      >
+        {primary.label}
+        <svg
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          class="transition-transform duration-200 group-hover/primary:translate-x-0.5 group-hover/primary:-translate-y-0.5 motion-reduce:transition-none"
+        >
+          <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+      <a
+        href={secondary.href}
+        class:list={[button, 'bg-(--color-surface-2,#101636) text-(--color-ink,#ffffff) hover:bg-(--color-surface-3,#1a243d)', focusRing]}
+      >
+        {secondary.label}
+      </a>
+    </div>
+
+    <!-- 展示台：内容由 slot 传入（首页是应用卡片墙），被 section 底边裁切 -->
+    <div data-enter class:list={['mt-16 w-full', stageRise]}>
+      <slot />
+    </div>
+  </div>
+
+  <SectionMotion client:idle />
+</section>

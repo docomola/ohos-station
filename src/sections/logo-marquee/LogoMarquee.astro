@@ -1,0 +1,120 @@
+---
+/**
+ * Logo row and ticker. Two looks: `plain` (a short caption over a centred row
+ * of logos that wraps on small screens, on the page background) and `band`
+ * (a full-width tinted band with larger logos that scrolls slowly from right
+ * to left, no caption).
+ *
+ * The logos are an invented wordmark plus one of the original glyphs in
+ * LogoMark.astro. The band prints its row twice (the copy is hidden from
+ * assistive tech) so the loop is seamless; hovering pauses it.
+ *
+ * Motion: the motion kit (SectionMotion.tsx, use-section-motion.ts,
+ * reveal.ts) sets data-motion="on" on the root, which starts the band's
+ * ticker and fades the caption and row in. Without JavaScript or with reduced
+ * motion the band stands still and its first copy fills the width.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback, so the section works in a project without them.
+ */
+import SectionMotion from './SectionMotion';
+import LogoMark from './LogoMark.astro';
+import { markCycle, sampleLogos, type Logo } from './content';
+import { reveal } from './reveal';
+
+export interface Props {
+  /** Optional id on the root element. */
+  id?: string;
+  /** `plain`: caption + row on the page background; `band`: tinted full-width band. */
+  variant?: 'plain' | 'band';
+  /** Line above the logos (plain variant only); empty hides it. */
+  caption?: string;
+  /** Logos: a name (a glyph is picked in turn) or a name with its mark. */
+  logos?: (string | Logo)[];
+  /** Seconds for one full loop. */
+  duration?: number;
+  /** Extra classes on the root element (layout only). */
+  class?: string;
+}
+
+const {
+  id,
+  variant = 'plain',
+  caption = 'Teams of every size build with us',
+  logos = sampleLogos,
+  duration = 40,
+  class: className,
+} = Astro.props;
+
+const items: Logo[] = logos.map((logo, index) => (typeof logo === 'string' ? { name: logo, mark: markCycle[index % markCycle.length] } : logo));
+const isBand = variant === 'band';
+/** The band scrolls, so it prints the row twice for a seamless loop; the plain row stands still. */
+const copies = isBand ? [0, 1] : [0];
+
+/** Literal class strings per variant (Tailwind must see every class). */
+const looks = {
+  plain: {
+    root: 'pt-[5.75rem] pb-0 max-md:pt-14',
+    row: 'mt-[2.875rem] w-[min(100%_-_2.5rem,75rem)] mx-auto max-md:mt-6',
+    copy: 'w-full flex-wrap justify-center gap-x-[3.875rem] gap-y-6 min-h-[3.25rem] max-md:gap-x-6',
+    item: 'gap-2 text-[1.5rem] leading-[2rem] text-[#cdcdd1] [--logo-bg:var(--color-bg,#05071a)]',
+    mark: 'size-7',
+  },
+  band: {
+    root: 'py-[6.5rem] max-md:py-14',
+    row: 'w-full bg-(--color-surface,#0a0e28)',
+    copy: 'min-w-[100vw] justify-around gap-[5.25rem] pr-[5.25rem] h-[7rem] max-md:h-[5rem]',
+    item: 'gap-3 text-[1.625rem] leading-[2rem] text-(--color-ink-muted,#9ea3bf) [--logo-bg:var(--color-surface,#0a0e28)] max-md:text-[1.25rem]',
+    mark: 'size-11 max-md:size-8',
+  },
+} as const;
+const look = looks[variant];
+---
+
+<section
+  class:list={[
+    "relative overflow-hidden font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif)",
+    look.root,
+    className,
+  ]}
+  data-section="ohos-logo-marquee"
+  id={id}
+  style={`--marquee-duration: ${duration}s`}
+>
+  {
+    !isBand && caption && (
+      <p data-enter class:list={['m-0 px-5 text-center text-[1.125rem] leading-[1.9125rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}>
+        {caption}
+      </p>
+    )
+  }
+  <div data-enter class:list={['group/row overflow-hidden', look.row, reveal.fade]}>
+    <div class:list={['flex', isBand && 'w-max in-data-[motion=on]:animate-[ohos-logo-marquee-scroll_var(--marquee-duration)_linear_infinite] group-hover/row:[animation-play-state:paused] motion-reduce:animate-none']}>
+      {
+        copies.map((copy) => (
+          <ul class:list={['m-0 flex shrink-0 list-none items-center p-0', look.copy]} role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {items.map((logo) => (
+              <li data-item={copy === 0 ? 'logo' : undefined} class:list={['flex shrink-0 items-center font-semibold tracking-[-0.03em] whitespace-nowrap', look.item]}>
+                {logo.mark && logo.mark !== 'none' && (
+                  <LogoMark name={logo.mark} class:list={['shrink-0', look.mark]} />
+                )}
+                <span>{logo.name}</span>
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+  <SectionMotion client:idle />
+</section>
+
+<style>
+  /* The ticker's loop (named in an animate-[…] utility above): the track holds
+     two equal copies, so moving it by half its width lands on the start again. */
+  @keyframes ohos-logo-marquee-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

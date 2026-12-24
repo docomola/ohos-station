@@ -1,0 +1,125 @@
+---
+import { u } from '../lib/url';
+/**
+ * 更新日志：汇总所有应用的 changelog，按年份分组的时间线。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionMotion from '../lib/motion/SectionMotion';
+import { reveal } from '../lib/motion/reveal';
+import { fmtDate } from '../lib/site';
+
+const apps = await getCollection('apps');
+
+const entries = apps
+  .flatMap((app) =>
+    app.data.changelog.map((c) => ({
+      ...c,
+      app: app.data.title,
+      appId: app.id,
+    })),
+  )
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const years = [...new Set(entries.map((e) => e.date.slice(0, 4)))];
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+---
+
+<BaseLayout title="更新日志" description="所有应用的历史版本变更记录。">
+  <section
+    class="bg-(--color-bg,#05071a) pt-25 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem] lg:pb-[7.5rem]"
+    data-section="ohos-changelog"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto max-w-[47.25rem] text-center">
+        <span
+          data-enter
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff)',
+            reveal.rise,
+          ]}
+        >
+          Changelog
+        </span>
+        <h1
+          data-enter
+          data-stagger="head"
+          class:list={[
+            'mt-8 mb-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[3.019rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          更新日志
+        </h1>
+        <p
+          data-enter
+          data-stagger="head"
+          class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+        >
+          所有应用的历史版本，按时间倒序。
+        </p>
+      </div>
+
+      <div class="mx-auto mt-16 max-w-[47.5rem]">
+        {
+          years.map((year) => (
+            <div class="mb-14 last:mb-0">
+              <h2
+                data-enter
+                class:list={[
+                  'mb-6 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.875rem] font-normal tracking-[0.1em] text-(--color-ink-dim,#777e90)',
+                  reveal.rise,
+                ]}
+              >
+                {year}
+              </h2>
+              <ol class="m-0 list-none border-l border-l-(--color-line,#1c2446) p-0 pl-6">
+                {entries
+                  .filter((e) => e.date.startsWith(year))
+                  .map((e) => (
+                    <li class="relative border-b border-b-(--color-line,#1c2446) py-7 last:border-b-0" data-enter>
+                      <span
+                        aria-hidden="true"
+                        class="absolute top-9 -left-[1.6875rem] size-[0.4375rem] rounded-full bg-(--color-accent,#3a6ef2) ring-4 ring-[color-mix(in_srgb,var(--color-accent,#3a6ef2)_20%,transparent)]"
+                      />
+                      <div class="flex flex-wrap items-baseline gap-3">
+                        <a
+                          href={u(`/apps/${e.appId}`)}
+                          class:list={[
+                            'text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) no-underline transition-colors hover:text-(--color-accent-soft,#8aa6f8)',
+                            focusRing,
+                          ]}
+                        >
+                          {e.app}
+                        </a>
+                        <span class="font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-accent-soft,#8aa6f8)">
+                          v{e.version}
+                        </span>
+                        <time class="ml-auto text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)" datetime={e.date}>
+                          {fmtDate(e.date)}
+                        </time>
+                      </div>
+                      <ul class="mt-4 mb-0 list-disc pl-5 text-[0.9375rem] leading-[1.7rem] text-(--color-ink-muted,#9ea3bf)">
+                        {e.items.map((i: string) => <li>{i}</li>)}
+                      </ul>
+                    </li>
+                  ))}
+              </ol>
+            </div>
+          ))
+        }
+
+        {
+          entries.length === 0 && (
+            <p class="text-center text-[1rem] text-(--color-ink-dim,#777e90)">
+              还没有版本记录。应用 frontmatter 里的 changelog 字段会自动汇总到这里。
+            </p>
+          )
+        }
+      </div>
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>

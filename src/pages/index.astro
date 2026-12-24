@@ -1,0 +1,175 @@
+---
+import { u } from '../lib/url';
+/**
+ * 首页：按 Peaky 模板的区块顺序组装 —
+ * Hero（徽章 + 大标题 + 按钮 + 应用卡片墙展示台）→ 技术栈标签行 →
+ * 图标卡片（站点三条主线）→ 应用网格 → 笔记网格 → 文档入口。
+ * 全部数据来自 content collection，没有硬编码内容。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../sections/hero/Hero.astro';
+import LogoMarquee from '../sections/logo-marquee/LogoMarquee.astro';
+import IconCards from '../sections/icon-cards/IconCards.astro';
+import AppCard from '../sections/app-grid/AppCard.astro';
+import NoteCard from '../sections/note-grid/NoteCard.astro';
+import SectionMotion from '../lib/motion/SectionMotion';
+import { reveal } from '../lib/motion/reveal';
+
+const apps = (await getCollection('apps')).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.updated.localeCompare(a.data.updated),
+);
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+const docs = (await getCollection('docs')).sort(
+  (a, b) => a.data.group.localeCompare(b.data.group) || a.data.order - b.data.order,
+);
+
+const stats = [
+  { value: String(apps.length), label: '个应用' },
+  { value: String(notes.length), label: '篇笔记' },
+  { value: String(docs.length), label: '节文档' },
+];
+
+/** 技术栈标签行：跑马灯的 band 样式 */
+const stack = ['HarmonyOS NEXT', 'ArkTS', 'ArkUI', 'Stage Model', 'API 12+', 'DevEco Studio', 'hvigor', 'ohpm', 'hdc'];
+
+/** 站点三条主线 */
+const pillars = [
+  {
+    icon: 'download' as const,
+    title: '应用发布',
+    text: '每个应用都写清版本、API 兼容区间、权限清单和安装方式，HAP 侧载与应用市场两条路分开说明。',
+  },
+  {
+    icon: 'key' as const,
+    title: '签名与部署',
+    text: '调试证书、release 签名、bundleName 与证书绑定的坑，都记在这里，避免同一个问题踩第二次。',
+  },
+  {
+    icon: 'code' as const,
+    title: 'ArkTS 实战',
+    text: 'V1 到 V2 装饰器迁移、状态管理、ArkUI 布局细节，全部来自真机调试而非文档转述。',
+  },
+];
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+---
+
+<BaseLayout>
+  <Hero stats={stats}>
+    <!-- Hero 展示台：前三个应用卡片，被 section 底边裁切 -->
+    <ul class="m-0 grid list-none grid-cols-3 gap-6 p-0 max-lg:grid-cols-2 max-md:grid-cols-1" role="list">
+      {apps.slice(0, 3).map((app) => <AppCard app={app} titleTag="h2" />)}
+    </ul>
+  </Hero>
+
+  <LogoMarquee variant="band" logos={stack} duration={45} />
+
+  <IconCards
+    layout="centred"
+    title={['一个站，三条线']}
+    intro="发布、签名、实战笔记分开组织：想装应用就去应用页，想查问题就去笔记和文档。"
+    items={pillars}
+  />
+
+  <!-- 最新笔记 -->
+  <section
+    class="bg-(--color-bg,#05071a) pt-0 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pb-[7.5rem]"
+    data-section="ohos-home-notes"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto mb-16 max-w-[42.75rem] text-center" data-enter data-stagger="head">
+        <h2
+          class:list={[
+            'm-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[3rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          最新笔记
+        </h2>
+        <p class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}>
+          开发过程中真实踩过的坑，写下来是为了下次不用再查一遍。
+        </p>
+      </div>
+
+      <ul class="m-0 grid list-none gap-8 p-0 md:grid-cols-2" role="list">
+        {notes.slice(0, 4).map((note) => <NoteCard note={note} titleTag="h3" />)}
+      </ul>
+
+      <div class="mt-12 flex justify-center">
+        <a
+          href={u('/notes')}
+          class:list={[
+            'inline-flex h-[3.6875rem] items-center gap-3 rounded-(--radius-button,0.75rem) bg-(--color-surface-2,#101636) px-6 text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) no-underline transition-colors duration-200 hover:bg-(--color-surface-3,#1a243d)',
+            focusRing,
+          ]}
+        >
+          查看全部笔记
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <SectionMotion client:idle />
+  </section>
+
+  <!-- 文档入口 -->
+  <section
+    class="bg-(--color-bg,#05071a) pt-0 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pb-[7.5rem]"
+    data-section="ohos-home-docs"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto mb-16 max-w-[42.75rem] text-center" data-enter data-stagger="head">
+        <h2
+          class:list={[
+            'm-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2rem] leading-[3rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          体系文档
+        </h2>
+        <p class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}>
+          从搭环境到侧载安装，按顺序读一遍就能跑通第一个鸿蒙应用。
+        </p>
+      </div>
+
+      <ul class="m-0 grid list-none gap-8 p-0 md:grid-cols-2 lg:grid-cols-3" role="list">
+        {
+          docs.map((doc, index) => (
+            <li
+              class:list={[
+                'group relative flex flex-col rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) p-5 [transition:background-color_0.3s] hover:bg-(--color-surface-2,#101636) lg:p-8',
+                reveal.rise,
+              ]}
+              data-enter
+              data-stagger="cards"
+            >
+              <span class="text-[0.75rem] leading-[1.25rem] text-(--color-ink-dim,#777e90)">
+                {String(index + 1).padStart(2, '0')} · {doc.data.group}
+              </span>
+              <h3 class="mt-6 mb-0 text-[1.25rem] leading-[1.75rem] font-normal text-(--color-ink,#ffffff)">{doc.data.title}</h3>
+              {doc.data.summary && (
+                <p class="mt-4 mb-8 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink-muted,#9ea3bf)">{doc.data.summary}</p>
+              )}
+              <a
+                class="mt-auto inline-flex items-center gap-3 self-start text-[1rem] leading-[1.7rem] font-medium text-(--color-ink,#ffffff) after:absolute after:inset-0 after:rounded-(--radius-card,2rem) after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--color-accent-soft,#8aa6f8)"
+                href={u(`/docs/${doc.id}`)}
+                aria-label={`阅读文档：${doc.data.title}`}
+              >
+                阅读
+                <svg class="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>

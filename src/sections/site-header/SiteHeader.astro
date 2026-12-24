@@ -1,0 +1,40 @@
+---
+/**
+ * 站点头部：logo 在左，页面链接居中（「浏览」按钮展开一个三列菜单面板），
+ * 右侧是行动按钮。1024px 以下汉堡按钮从右侧拉出抽屉。
+ * 结构与动效取自 Peaky 模板的 SiteHeader，链接来自 src/data/site.ts。
+ */
+import HeaderNav from './HeaderNav';
+import Logo from './Logo.astro';
+import { header } from '../../data/site';
+
+const idBase = 'ohos-header';
+---
+
+<header
+  class="relative z-40 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff)"
+  data-section="ohos-site-header"
+>
+  <div class="relative mx-auto flex w-[min(100%_-_2.5rem,75rem)] items-center justify-between py-10 max-lg:py-4">
+    <a
+      href={header.homeHref}
+      class="inline-flex items-center gap-2 text-(--color-ink,#ffffff) no-underline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)"
+      aria-label={`${header.brand} 首页`}
+    >
+      <Logo class="size-12 max-lg:size-10" />
+      <span class="text-[1.375rem] leading-[1.75rem] font-semibold tracking-[-0.02em] max-lg:text-[1.25rem]">
+        {header.brand}
+      </span>
+    </a>
+    <nav aria-label="主导航" class="contents">
+      <HeaderNav
+        client:load
+        menuLabel={header.menuLabel}
+        menu={header.menu}
+        links={header.links}
+        cta={header.cta}
+        idBase={idBase}
+      />
+    </nav>
+  </div>
+</header>

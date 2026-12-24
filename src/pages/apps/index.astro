@@ -1,0 +1,116 @@
+---
+/**
+ * 应用列表：居中徽章 + 大标题 + 状态筛选胶囊 + 应用卡片网格。
+ * 筛选是纯前端行为（无 JS 时全部显示），结构与 Peaky 模板的 BlogGrid 对应。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppCard from '../../sections/app-grid/AppCard.astro';
+import SectionMotion from '../../lib/motion/SectionMotion';
+import { reveal } from '../../lib/motion/reveal';
+
+const apps = (await getCollection('apps')).sort(
+  (a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.updated.localeCompare(a.data.updated),
+);
+
+const count = (s: string) => apps.filter((a) => a.data.status === s).length;
+
+const filters = [
+  { key: 'all', label: `全部 ${apps.length}` },
+  { key: 'stable', label: `正式版 ${count('stable')}` },
+  { key: 'beta', label: `测试版 ${count('beta')}` },
+  { key: 'archived', label: `已归档 ${count('archived')}` },
+];
+---
+
+<BaseLayout title="应用" description="鸿蒙原生应用列表：版本、兼容性、安装包与权限说明。">
+  <section
+    class="bg-(--color-bg,#05071a) pt-25 pb-0 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem]"
+    data-section="ohos-app-list"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto max-w-[47.25rem] text-center">
+        <span
+          data-enter
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff)',
+            reveal.rise,
+          ]}
+        >
+          Apps
+        </span>
+        <h1
+          data-enter
+          data-stagger="head"
+          class:list={[
+            'mt-8 mb-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[3.019rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          应用
+        </h1>
+        <p
+          data-enter
+          data-stagger="head"
+          class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+        >
+          全部在真机跑过。每个应用都标注了最低 API、设备形态和安装方式，不写「理论上可用」。
+        </p>
+
+        <div
+          data-filters
+          data-enter
+          data-stagger="head"
+          class:list={['mt-10 mb-16 flex flex-wrap justify-center gap-2.5', reveal.rise]}
+          role="group"
+          aria-label="按状态筛选"
+        >
+          {
+            filters.map((filter, index) => (
+              <button
+                type="button"
+                data-filter={filter.key}
+                data-active={index === 0 ? '' : undefined}
+                class="tag-chip cursor-pointer border-none font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif)"
+              >
+                {filter.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        apps.length > 0 ? (
+          <ul class="m-0 grid list-none gap-8 p-0 pb-12 md:grid-cols-2 lg:pb-[7.5rem]" role="list">
+            {apps.map((app) => <AppCard app={app} titleTag="h2" />)}
+          </ul>
+        ) : (
+          <p class="pb-12 text-center text-[1rem] text-(--color-ink-dim,#777e90) lg:pb-[7.5rem]">
+            还没有应用。在 <code>src/content/apps/</code> 下新建 .md 即可。
+          </p>
+        )
+      }
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  bar?.addEventListener('click', (event) => {
+    const btn = (event.target as HTMLElement).closest<HTMLElement>('[data-filter]');
+    if (!btn) return;
+    const filter = btn.dataset.filter;
+
+    bar.querySelectorAll<HTMLElement>('[data-filter]').forEach((el) => {
+      if (el === btn) el.dataset.active = '';
+      else delete el.dataset.active;
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-item="app"]').forEach((card) => {
+      const status = card.dataset.status;
+      card.hidden = filter !== 'all' && status !== filter;
+    });
+  });
+</script>

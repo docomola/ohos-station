@@ -1,0 +1,27 @@
+---
+/**
+ * One original logo glyph of the ticker (24px grid, filled with currentColor).
+ * Each mark is literal SVG markup, chosen by name.
+ */
+import type { MarkName } from './content';
+
+interface Props {
+  name: Exclude<MarkName, 'none'>;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" class={className} fill="currentColor" aria-hidden="true">
+  {name === 'spark' && <><path d="M12 1.5 14.2 9.8 22.5 12l-8.3 2.2L12 22.5l-2.2-8.3L1.5 12l8.3-2.2Z"/></>}
+  {name === 'node' && <><rect x="3" y="3" width="18" height="18" rx="4.5"/><circle cx="12" cy="12" r="4.2" fill="var(--logo-bg,#05071a)"/></>}
+  {name === 'pinwheel' && <><path d="M11 2h3v7l-3 1Zm11 9v3h-7l-1-3ZM13 22h-3v-7l3-1ZM2 13v-3h7l1 3Z"/></>}
+  {name === 'bars' && <><rect x="2" y="8" width="2.4" height="8" rx="1.2"/><rect x="6.4" y="4" width="2.4" height="16" rx="1.2"/><rect x="10.8" y="2" width="2.4" height="20" rx="1.2"/><rect x="15.2" y="6" width="2.4" height="12" rx="1.2"/><rect x="19.6" y="9" width="2.4" height="6" rx="1.2"/></>}
+  {name === 'bolt' && <><path d="M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22Zm1.6 4L7.5 13.4h4l-1.2 5.6 6.2-8.4h-4.1Z" fill-rule="evenodd"/></>}
+  {name === 'cube' && <><path d="M12 1.5 21.5 7v10L12 22.5 2.5 17V7Zm0 2.3L5.2 7.7 12 11.6l6.8-3.9Zm-7.5 5.7v6.4l6.5 3.8v-6.5Zm15 0-6.5 3.7v6.5l6.5-3.8Z" fill-rule="evenodd"/></>}
+  {name === 'stripes' && <><path d="M5 4h14l-2.4 3H3.4Zm-1 6h17l-2.4 3H2.4Zm2 6h12l-2.4 3H4.4Z"/></>}
+  {name === 'ring' && <><path d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 2a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm0 2.4a6.1 6.1 0 1 1 0 12.2 6.1 6.1 0 0 1 0-12.2Zm0 2a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2Z" fill-rule="evenodd"/></>}
+  {name === 'hex' && <><path d="M7 2h10l5 10-5 10H7L2 12Zm3 5-3 5 3 5h4.5l3-5-3-5Z" fill-rule="evenodd"/></>}
+  {name === 'burst' && <><path d="M11 1h2v6.5h-2Zm0 15.5h2V23h-2ZM1 11h6.5v2H1Zm15.5 0H23v2h-6.5ZM4.2 5.6l1.4-1.4 4.6 4.6-1.4 1.4Zm9.6 9.6 1.4-1.4 4.6 4.6-1.4 1.4ZM5.6 19.8l-1.4-1.4 4.6-4.6 1.4 1.4Zm9.6-9.6-1.4-1.4 4.6-4.6 1.4 1.4Z"/></>}
+</svg>

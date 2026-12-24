@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.astro/
+.ohos/
+.DS_Store
+*.log
+
+# 本地环境变量
+.env
+.env.local
+
+# 大文件不要进仓库：HAP 走 GitHub Release
+public/downloads/

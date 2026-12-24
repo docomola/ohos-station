@@ -1,0 +1,18 @@
+---
+/**
+ * Peaky logo mark: two blue peaks with a small summit dot inside a dark navy
+ * disc. Colours read the theme tokens with fallbacks; size comes from `class`.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg class:list={['shrink-0', className]} viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+  <circle cx="24" cy="24" r="24" class="fill-(--color-surface-2,#101636)" />
+  <path d="M11 33 21.5 15.5 27 25l3.2-4.6L37 33Z" class="fill-(--color-accent,#3a6ef2)" />
+  <path d="m21.5 15.5 3.4 5.8-3.4-1.6-3.2 1.8Z" class="fill-(--color-accent-soft,#8aa6f8)" />
+  <circle cx="33.5" cy="14.5" r="2.5" class="fill-(--color-accent-soft,#8aa6f8)" />
+</svg>

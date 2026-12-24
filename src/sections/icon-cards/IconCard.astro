@@ -1,0 +1,39 @@
+---
+/** One card: a round icon chip, a title and a short text, centred. */
+import Icon from './Icon.astro';
+import { reveal } from './reveal';
+import type { IconCardData } from './content';
+
+export interface Props {
+  item: IconCardData;
+  /** Element for the card title (one level below the section heading). */
+  titleTag?: 'h2' | 'h3';
+}
+
+const { item, titleTag = 'h3' } = Astro.props;
+const Title = titleTag;
+---
+
+<li
+  class:list={[
+    'flex min-h-[17.3125rem] flex-col items-center rounded-(--radius-card,2rem) bg-(--color-surface,#0a0e28) px-6 py-10 text-center',
+    reveal.rise,
+  ]}
+  data-enter
+  data-item="card"
+  data-stagger="cards"
+>
+  <span
+    class="grid size-15 flex-none place-items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) text-(--color-accent,#3a6ef2)"
+  >
+    <Icon name={item.icon} />
+  </span>
+  <Title
+    class="mt-4 mb-0 font-(family-name:--font-display,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.1rem] font-normal text-(--color-ink,#ffffff)"
+  >
+    {item.title}
+  </Title>
+  <p class="mt-4 mb-0 max-w-[21.25rem] text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink-muted,#9ea3bf)">
+    {item.text}
+  </p>
+</li>

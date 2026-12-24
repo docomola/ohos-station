@@ -1,0 +1,94 @@
+---
+/**
+ * 搜索页：Pagefind UI。索引由 `npm run search` 在构建后生成，
+ * 主题变量已在 global.css 的 .pagefind-ui 里统一覆盖。
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionMotion from '../lib/motion/SectionMotion';
+import { reveal } from '../lib/motion/reveal';
+import { u } from '../lib/url';
+---
+
+<BaseLayout title="搜索" description="全文搜索笔记与文档。">
+  <section
+    class="bg-(--color-bg,#05071a) pt-25 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem] lg:pb-[7.5rem]"
+    data-section="ohos-search"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto max-w-[47.25rem] text-center">
+        <span
+          data-enter
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff)',
+            reveal.rise,
+          ]}
+        >
+          Search
+        </span>
+        <h1
+          data-enter
+          data-stagger="head"
+          class:list={[
+            'mt-8 mb-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[3.019rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          搜索
+        </h1>
+        <p
+          data-enter
+          data-stagger="head"
+          class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+        >
+          在笔记、文档和应用说明里找内容。
+        </p>
+      </div>
+
+      <div class="mx-auto mt-16 max-w-[47.5rem]">
+        <div id="search"></div>
+        <p id="search-hint" hidden class="m-0 text-[0.9375rem] text-(--color-ink-muted,#9ea3bf)">
+          搜索索引需要先构建：运行 <code class="rounded-[0.375rem] bg-(--color-surface-2,#101636) px-1.5 py-0.5 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink,#ffffff)">npm run build</code> 后再用 <code class="rounded-[0.375rem] bg-(--color-surface-2,#101636) px-1.5 py-0.5 font-(family-name:--font-mono,ui-monospace,Menlo,Consolas,monospace) text-[0.8125rem] text-(--color-ink,#ffffff)">npm run preview</code> 预览。
+        </p>
+      </div>
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href={u('/pagefind/pagefind-ui.css')} />
+
+<script>
+  const root = document.getElementById('search');
+  const hint = document.getElementById('search-hint');
+
+  async function boot() {
+    try {
+      // 子路径部署（GitHub Pages 项目站）时，Pagefind 产物在 <base>/pagefind/ 下。
+      // PagefindUI 默认按当前脚本路径推断 bundle，但动态 import 下推断不到，必须显式传。
+      const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+      const uiUrl = `${base}/pagefind/pagefind-ui.js`;
+      // @ts-ignore pagefind 产物只在构建后存在，dev 下会 404
+      await import(/* @vite-ignore */ uiUrl);
+      // @ts-ignore
+      if (typeof window.PagefindUI !== 'function') throw new Error('no ui');
+      // @ts-ignore
+      new window.PagefindUI({
+        element: '#search',
+        bundlePath: `${base}/pagefind/`,
+        showSubResults: true,
+        resetStyles: false,
+        translations: {
+          placeholder: '搜索笔记与文档',
+          zero_results: '没有匹配「[SEARCH_TERM]」的内容',
+          many_results: '找到 [COUNT] 条结果',
+          one_result: '找到 [COUNT] 条结果',
+        },
+      });
+    } catch (e) {
+      root?.setAttribute('hidden', '');
+      hint?.removeAttribute('hidden');
+    }
+  }
+
+  boot();
+</script>

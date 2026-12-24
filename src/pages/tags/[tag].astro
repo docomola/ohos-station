@@ -1,0 +1,72 @@
+---
+import { u } from '../../lib/url';
+/**
+ * 标签页：某个标签下的全部笔记。
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteCard from '../../sections/note-grid/NoteCard.astro';
+import SectionMotion from '../../lib/motion/SectionMotion';
+import { reveal } from '../../lib/motion/reveal';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  const set = new Set<string>();
+  notes.forEach((n) => n.data.tags.forEach((t: string) => set.add(t)));
+  return [...set].map((tag) => ({ params: { tag }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const notes = (await getCollection('notes', ({ data }) => !data.draft && data.tags.includes(tag))).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date),
+);
+
+const focusRing =
+  'focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent-soft,#8aa6f8)';
+---
+
+<BaseLayout title={`标签：${tag}`} description={`与 ${tag} 相关的鸿蒙开发笔记。`}>
+  <section
+    class="bg-(--color-bg,#05071a) pt-25 pb-12 font-(family-name:--font-sans,'Sora_Variable',ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#ffffff) lg:pt-[10.625rem] lg:pb-[7.5rem]"
+    data-section="ohos-tag"
+  >
+    <div class="mx-auto w-[min(100%_-_2.5rem,75rem)]">
+      <div class="mx-auto max-w-[47.25rem] text-center">
+        <span
+          data-enter
+          class:list={[
+            'inline-flex h-[2.125rem] items-center rounded-(--radius-pill,999px) bg-(--color-surface-2,#101636) px-4 text-[0.875rem] leading-[1.4875rem] font-light text-(--color-ink,#ffffff)',
+            reveal.rise,
+          ]}
+        >
+          Tag
+        </span>
+        <h1
+          data-enter
+          data-stagger="head"
+          class:list={[
+            'mt-8 mb-0 font-(family-name:--font-display,\'Sora_Variable\',ui-sans-serif,system-ui,sans-serif) text-[2.625rem] leading-[3.019rem] font-normal tracking-[-0.125rem] text-balance md:text-[3.75rem] md:leading-[4.5rem]',
+            reveal.rise,
+          ]}
+        >
+          {tag}
+        </h1>
+        <p
+          data-enter
+          data-stagger="head"
+          class:list={['mt-4 mb-0 text-[1rem] leading-[1.8rem] text-(--color-ink-muted,#9ea3bf)', reveal.rise]}
+        >
+          {notes.length} 篇相关笔记。
+          <a href={u('/notes')} class:list={['text-(--color-accent-soft,#8aa6f8) underline underline-offset-4', focusRing]}>
+            返回全部 →
+          </a>
+        </p>
+      </div>
+
+      <ul class="m-0 mt-16 grid list-none gap-8 p-0 md:grid-cols-2" role="list">
+        {notes.map((note) => <NoteCard note={note} titleTag="h2" />)}
+      </ul>
+    </div>
+    <SectionMotion client:idle />
+  </section>
+</BaseLayout>
